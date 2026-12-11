@@ -1,0 +1,4 @@
+standup w/ sam and priya mon. api rate limits still breaking checkout,
+decided to cache the product list for 5 min. sam to fix the retry bug by friday.
+priya will write the tests. maybe move launch to jan?? not decided.
+need someone to ping design about the banner
