@@ -11,6 +11,7 @@ while True:
     tone = input("Tone (e.g. formal, friendly, pirate): ").strip() or "neutral"
 
     print()
+    
     try:
         for piece in chain.stream({"tone": tone, "text": text}):
             print(piece, end="", flush=True)
