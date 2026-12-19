@@ -2,12 +2,15 @@ from b_vectordb import VectorDB, load_chunks
 from c_dataset import EVAL_SET
 
 
-def evaluate(db, chunks, k, threshold, verbose=False):
+def evaluate(db, chunks, k, threshold, verbose=False, eval_set=EVAL_SET, search_fn=None):
     precisions, recalls, rrs = [], [], []
 
-    for item in EVAL_SET:
-        hits = db.search(item["question"], k=k, threshold=threshold)
-        got = [chunks.index(text) for _, text in hits]  # chunk numbers, best first
+    for item in eval_set:
+        if search_fn:
+            got = search_fn(item["question"])  # list of chunk numbers, best first
+        else:
+            hits = db.search(item["question"], k=k, threshold=threshold)
+            got = [chunks.index(text) for _, text in hits]  # chunk numbers, best first
         correct = set(item["correct"])
 
         found = [i for i in got if i in correct]  # correct chunks we retrieved

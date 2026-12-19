@@ -1,0 +1,106 @@
+from b_vectordb import load_chunks
+
+_CHUNKS = load_chunks("handbook2.md")
+_TITLES = [c.split(":")[0] for c in _CHUNKS]
+
+
+def _q(question, titles, answer):
+    # .index() raises ValueError on a misspelled title, which is what we want
+    return {"question": question,
+            "correct": [_TITLES.index(t) for t in titles],
+            "answer": answer}
+
+
+EVAL_SET2 = [
+    _q("How many vacation days does a full-time employee get after five years?",
+       ["Vacation policy"], "25 days of paid vacation per year."),
+    _q("Do contractors get paid vacation?",
+       ["Contractor time off"], "No. They agree time off with their project lead and tell the finance team in advance."),
+    _q("How many sick days per year, and do they carry over?",
+       ["Sick leave"], "10 paid sick days per year, which do not carry over."),
+    _q("How long is leave for a new parent who is not the main caregiver?",
+       ["Parental leave"], "6 weeks of fully paid leave."),
+    _q("What happens when a public holiday lands on a Saturday?",
+       ["Public holidays"], "The following Monday is a day off."),
+    _q("After how many years can I take a sabbatical?",
+       ["Sabbatical"], "After seven years of service, for four weeks."),
+    _q("Who must approve a 500 dollar expense?",
+       ["Expense rules"], "The department head."),
+    _q("How soon must receipts be uploaded?",
+       ["Expense rules"], "Within 30 days."),
+    _q("How early must I book a flight?",
+       ["Travel booking"], "At least 14 days before departure, through the travel portal."),
+    _q("How much can I spend on meals per day on a trip to Germany?",
+       ["International per diem"], "65 dollars per day, because Germany is in Europe."),
+    _q("What is the meal allowance for a domestic trip?",
+       ["Domestic meals"], "35 dollars per day, with receipts."),
+    _q("Can I expense alcohol at a client dinner?",
+       ["Client entertainment"], "No, alcohol is not reimbursed."),
+    _q("How much do I get per kilometer when using my own car for work?",
+       ["Mileage"], "0.55 dollars per kilometer."),
+    _q("I work remotely, is there money for a desk?",
+       ["Home office stipend"], "A one-time stipend of 400 dollars, claimable within the first 90 days."),
+    _q("How often do I have to change my password?",
+       ["Password policy"], "Every 180 days, with at least 14 characters."),
+    _q("Do I need the VPN at a coffee shop?",
+       ["VPN usage"], "Yes, the VPN is required on public Wi-Fi."),
+    _q("Can I email a restricted document to a colleague's personal address?",
+       ["Data classification"], "No. Restricted documents are never shared over personal email."),
+    _q("How soon after noticing a suspicious login must I tell security?",
+       ["Security incidents"], "Within one hour, to the security desk."),
+    _q("When are promotions decided, and how long must I be in my role?",
+       ["Promotions"], "Once a year after the December review, and you need at least 18 months in the current role."),
+    _q("When do I find out about my raise?",
+       ["Salary reviews"], "Increases are announced by the end of February."),
+    _q("How much notice must I give if I quit after probation?",
+       ["Resignation and notice"], "One month for employees."),
+    _q("How much is the bonus for referring a friend who gets hired?",
+       ["Referral bonus"], "1500 dollars, paid after the new hire completes probation."),
+    _q("Does a conference where I'm a speaker eat into my learning budget?",
+       ["Conference speaking"], "No. The company covers travel and the ticket, and these costs do not count against the learning budget."),
+    _q("How often do I meet my mentor?",
+       ["Mentorship program"], "Every two weeks for 30 minutes."),
+    _q("Can I work from Portugal for a few weeks?",
+       ["Remote work"], "Only with HR approval at least 45 days ahead."),
+    _q("How do I get a visitor into the building?",
+       ["Visitor policy"], "Register them at reception at least one day ahead; they must wear a badge."),
+    _q("What happens to a meeting room if nobody shows up?",
+       ["Meeting rooms"], "The booking is released after 10 minutes without a check-in."),
+    # Two questions that need two chunks:
+    _q("I'm flying abroad for a conference. What are the flight rules and the daily allowance?",
+       ["Travel booking", "International per diem"],
+       "Book through the travel portal at least 14 days ahead, in economy for flights under six hours. The daily allowance abroad is 65 dollars in Europe and 80 dollars in North America."),
+    _q("What are the rules for company laptops and for sharing passwords?",
+       ["Device management", "Password policy"],
+       "Laptops need disk encryption and lock the screen after five minutes. Sharing passwords is not allowed."),
+]
+
+EVAL_HARD = [
+    _q("I'm leaving the company after my probation ended. Will my leftover holiday be paid out?",
+       ["Resignation and notice"], "Yes, unused vacation days are paid out on the last day."),
+    _q("An 800 dollar standing desk was cleared by my direct manager. Do I need anyone else to sign off?",
+       ["Expense rules"], "Yes, expenses from 100 to 1000 dollars need department head approval."),
+    _q("Can I carry my unused sick days into next year, like vacation days?",
+       ["Sick leave"], "No, sick days do not carry over."),
+    _q("How long after my December review do I wait to hear about a pay increase?",
+       ["Salary reviews"], "Increases are announced by the end of February."),
+    _q("I was out sick for two days in a row. Do I need a doctor's note?",
+       ["Sick leave"], "No, a note is needed only after three consecutive sick days."),
+    _q("My team lead wants to book a meeting room for a workshop five weeks from now.",
+       ["Meeting rooms"], "Not yet. Rooms can only be booked up to 30 days ahead."),
+    _q("Do I get my referral bonus on the day my friend starts work?",
+       ["Referral bonus"], "No. It is paid after the new hire completes probation."),
+    _q("Can I take a paid sabbatical after six years at the company?",
+       ["Sabbatical"], "No. A paid sabbatical requires seven years of service."),
+    _q("Can I book business class for a four hour flight?",
+       ["Travel booking"], "No. Economy class is required for flights under six hours."),
+]
+
+NO_ANSWER2 = [
+    "What is the dental insurance coverage?",
+    "How many stock options do new hires receive?",
+    "Is there a gym or fitness subsidy?",
+    "Is there a childcare subsidy?",
+    "Who is the head of engineering?",
+    "What is the dress code?",
+]

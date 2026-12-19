@@ -11,6 +11,8 @@ class VectorDB:
         self.texts: list[str] = []
         self.matrix = np.empty((0, 0))  # one row per chunk
         self.query_cache: dict[str, np.ndarray] = {}
+        self.dims: int | None = None  # None means use all 3072 numbers
+        self.normalize = True
 
     def add(self, texts: list[str]) -> None:
         self.texts = texts
@@ -21,7 +23,13 @@ class VectorDB:
         if query not in self.query_cache:
             self.query_cache[query] = np.array(self.embedder.embed_query(query))
         q = self.query_cache[query]  # shape: (3072,)
-        scores = self.matrix @ q  # one dot product per chunk
+        matrix = self.matrix
+        if self.dims:
+            matrix, q = matrix[:, : self.dims], q[: self.dims]  # keep first N numbers
+            if self.normalize:  # divide each vector by its own length
+                matrix = matrix / np.linalg.norm(matrix, axis=1, keepdims=True)
+                q = q / np.linalg.norm(q)
+        scores = matrix @ q  # one dot product per chunk
         best_first = np.argsort(scores)[::-1]  # indexes, highest score first
         results = []
         for i in best_first[:k]:
